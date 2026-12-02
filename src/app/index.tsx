@@ -1,98 +1,56 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
+import 'react-native-gesture-handler';
+import React from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createStackNavigator } from '@react-navigation/stack';
+import { Ionicons } from '@expo/vector-icons';
+import HomeScreen from '@/screens/HomeScreen';
+import DetailScreen from '@/screens/DetailScreen';
+import ExploreScreen from '@/screens/ExploreScreen';
+import ProfileScreen from '@/screens/ProfileScreen';
+const Tab = createBottomTabNavigator();
+const Stack = createStackNavigator();
+// Stack untuk Tab Home (Nested Navigator)
+function HomeStack() {
+ return (
+ <Stack.Navigator
+ screenOptions={{
+ headerStyle: { backgroundColor: '#1E3A5F' },
+ headerTintColor: '#FFFFFF', headerTitleStyle: { fontWeight: '700' },
+ }}
+ >
+ <Stack.Screen name="HomeList" component={HomeScreen} options={{ title: 'Beranda' }} />
+ <Stack.Screen
+ name="Detail" component={DetailScreen}
+ options={({ route }: any) => ({ title: route.params?.judul || 'Detail Materi' })}
+ />
+ </Stack.Navigator>
+ );
 }
-
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
-  );
+// Navigasi utama dengan Bottom Tab
+export default function App() {
+ return (
+ <NavigationContainer>
+ <Tab.Navigator
+ screenOptions={({ route }) => ({
+ headerStyle: { backgroundColor: '#1E3A5F' },
+ headerTintColor: '#FFFFFF', headerTitleStyle: { fontWeight: '700' },
+ tabBarActiveTintColor: '#D9531E', tabBarInactiveTintColor: '#64748B',
+ tabBarStyle: { height: 60, paddingBottom: 8, paddingTop: 6 },
+ tabBarIcon: ({ focused, color, size }) => {
+ let iconName: React.ComponentProps<typeof Ionicons>['name'] = 'home-outline';
+ if (route.name === 'Home') iconName = focused ? 'home' : 'home-outline';
+ else if (route.name === 'Explore') iconName = focused ? 'compass' : 'compass-outline';
+ else if (route.name === 'Profile') iconName = focused ? 'person' : 'person-outline';
+ return <Ionicons name={iconName} size={size} color={color} />;
+ },
+ })}
+ >
+ {/* Sembunyikan header Tab Home agar tidak ganda dengan HomeStack */}
+ <Tab.Screen name="Home" component={HomeStack} options={{ title: 'Home', headerShown: false }} />
+ <Tab.Screen name="Explore" component={ExploreScreen} options={{ title: 'Explore' }} />
+ <Tab.Screen name="Profile" component={ProfileScreen} options={{ title: 'Profile' }} />
+ </Tab.Navigator>
+ </NavigationContainer>
+ );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
-});
